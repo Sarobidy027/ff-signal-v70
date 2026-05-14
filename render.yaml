@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: ff-signals-mini-backend
+    env: docker
+    region: frankfurt
+    plan: starter
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        fromService:
+          type: web
+          name: ff-signals-mini-backend
+          property: port
+      - key: PIN
+        value: "08042026"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRY
+        value: "24h"
+      - key: DATA_PROVIDER
+        value: "forex"
+      - key: CORS_ORIGIN
+        value: "https://ff-signal.netlify.app"
+      - key: LOG_LEVEL
+        value: "info"
+      - key: DB_PATH
+        value: "/data/signals.db"
+      - key: CACHE_TTL_SECONDS
+        value: "60"
+      - key: ANALYSIS_INTERVAL_SECONDS
+        value: "30"
+      - key: MAX_SIGNALS_PER_DAY
+        value: "100"
+      - key: NODE_ENV
+        value: "production"
+      - key: NODE_OPTIONS
+        value: "--max-old-space-size=384"
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
+    autoDeploy: true

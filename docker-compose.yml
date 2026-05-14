@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ff-signals-mini-backend
+    ports:
+      - "${PORT:-8000}:${PORT:-8000}"
+    environment:
+      - PORT=${PORT:-8000}
+      - PIN=${PIN:-08042026}
+      - JWT_SECRET=${JWT_SECRET:-default-secret-change-me}
+      - JWT_EXPIRY=${JWT_EXPIRY:-24h}
+      - DATA_PROVIDER=${DATA_PROVIDER:-yahoo}
+      - YAHOO_FINANCE_BASE_URL=${YAHOO_FINANCE_BASE_URL:-https://query1.finance.yahoo.com}
+      - ALPHA_VANTAGE_API_KEY=${ALPHA_VANTAGE_API_KEY:-}
+      - FOREX_FACTORY_API_URL=${FOREX_FACTORY_API_URL:-https://nfs.faireconomy.media}
+      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:5173}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - DB_PATH=${DB_PATH:-/app/data/signals.db}
+      - CACHE_TTL_SECONDS=${CACHE_TTL_SECONDS:-60}
+      - ANALYSIS_INTERVAL_SECONDS=${ANALYSIS_INTERVAL_SECONDS:-30}
+      - MAX_SIGNALS_PER_DAY=${MAX_SIGNALS_PER_DAY:-100}
+      - ICT_CONFIDENCE_THRESHOLD=${ICT_CONFIDENCE_THRESHOLD:-0.75}
+      - SMC_CONFIDENCE_THRESHOLD=${SMC_CONFIDENCE_THRESHOLD:-0.70}
+      - VSA_CONFIDENCE_THRESHOLD=${VSA_CONFIDENCE_THRESHOLD:-0.70}
+      - FUNDAMENTAL_CONFIDENCE_THRESHOLD=${FUNDAMENTAL_CONFIDENCE_THRESHOLD:-0.70}
+      - MIN_RR_RATIO=${MIN_RR_RATIO:-1.5}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:${PORT:-8000}/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
